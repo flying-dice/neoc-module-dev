@@ -1,0 +1,63 @@
+# neoc-module-dev
+
+An agent skill for working on neoc native modules: the `neoc-vnd-*` repositories that put a Luau API on a
+Rust crate and ship it as a library neoc loads with `require`. It tells an agent how to
+
+- specify a module as user stories in Gherkin, run by cucumber-rs against the built library;
+- lay out and write the module (naming, pins, errors, limits, fast paths across the Lua boundary);
+- stay performance-conscious at two levels with the neoc module kit: gungraun unit benches of the module's own
+  functions, and the bench and per-function profile of the shipped library in neoc against OpenResty, each
+  with baselines to compare before and after a change.
+
+[`SKILL.md`](SKILL.md) is the skill; [`references/`](references) holds the detail it links to. The reference
+module that follows it is `neoc-vnd-simd-json`.
+
+## Install it in a module repository
+
+The repository is one skill. Add it as a submodule in the shared skills folder, beside any other skills, and
+link it for Claude Code, which reads `.claude/skills`:
+
+```sh
+git submodule add https://github.com/flying-dice/neoc-module-dev.git .agents/skills/neoc-module-dev
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/neoc-module-dev .claude/skills/neoc-module-dev
+git add .gitmodules .agents/skills/neoc-module-dev .claude/skills/neoc-module-dev
+git commit -m "Add the neoc-module-dev skill"
+```
+
+Agents that read `.agents/skills` (Codex and others) find it there; Claude Code finds it through the link.
+Both read the same files.
+
+Anyone cloning the module repository gets the skill with
+
+```sh
+git clone --recurse-submodules <module repository>
+# or, in an existing clone
+git submodule update --init .agents/skills/neoc-module-dev
+```
+
+## Update it
+
+A module repository pins one commit of the skill. To move it to the latest:
+
+```sh
+git submodule update --remote .agents/skills/neoc-module-dev
+git add .agents/skills/neoc-module-dev
+git commit -m "Update the neoc-module-dev skill"
+```
+
+To pick up a pin someone else committed, run `git pull` and then `git submodule update`.
+
+## Remove it
+
+```sh
+git rm .agents/skills/neoc-module-dev .claude/skills/neoc-module-dev
+rm -rf .git/modules/.agents/skills/neoc-module-dev
+git commit -m "Remove the neoc-module-dev skill"
+```
+
+## Change the skill
+
+Edit it here, not inside a module repository's submodule, and push to `main`; module repositories pick it up
+when they update. Keep it to what has been run: every command the skill gives must work in the neoc module
+kit as published.
