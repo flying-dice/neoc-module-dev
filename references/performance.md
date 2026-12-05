@@ -1,35 +1,40 @@
-# Reading and judging the numbers
+# Performance
 
-Two loops, both in the kit.
+Two loops, both in the kit, both comparing against a saved baseline.
 
 ## Units: the module's own functions
 
-`benches/units.rs` (gungraun) runs each unit under callgrind with Luau embedded and reports instructions,
-memory accesses and estimated cycles per call. Setup is not counted; return the Lua state so its drop is not
-counted either. Bench the module's functions through its export table, and add a floor that isolates the
-wrapped crate (simd_json's `parse_only` parses into `serde::de::IgnoredAny`): the gap between the floor and the
-unit is the module's own conversion, where the work usually is (72% of simd_json's queue decode).
+`benches/units.rs` (gungraun, `harness = false`, dev-dependency at the kit's runner version) runs each unit under
+callgrind with Luau embedded and reports instructions, memory accesses and estimated cycles per call. Build the Lua
+state and inputs in a `setup` (not counted) and return the state so its drop is not counted either. Bench the module
+through its export table, and add a floor that isolates the wrapped crate (simd_json's `parse_only` parses into
+`serde::de::IgnoredAny`): the gap between floor and unit is the module's own conversion, where the work usually is
+(72% of simd_json's 96-job decode).
 
-`kit units -- --save-baseline=before`, change, `kit units -- --baseline=before`. Counts repeat to within about
-0.1%, so a 1% change is real. gungraun keeps baselines in the kit's cache volume, not in the repository.
+`kit units -- --save-baseline=before`, change, `kit units -- --baseline=before`. Counts repeat to within about 0.1%,
+so a 1% change is real. Baselines live in the kit's cache volume.
 
 ## The module in neoc
 
 - `kit bench` times every operation in `bench/bench.lua` under neoc and under OpenResty's LuaJIT with each
   `[[reference]]`, in rotated trials pinned to one CPU with a memory cap. The ratio is neoc's time over the
-  reference's; a gated operation fails over `max_ratio`. Use references as published: OpenResty's bundled
-  libraries (`kind = "openresty"`) or pinned plain Lua (`kind = "lua"`), never something the kit has to build.
-- `kit profile OP --side neoc` runs the shipped library in neoc under callgrind and reports instructions per
-  call, total and per function (N calls minus none, so start-up cancels). `--save-baseline`/`--baseline`
-  compare totals and the functions that moved. `--side REFERENCE` profiles the OpenResty side; `--perf` adds
-  sampled stacks and a flamegraph (`--privileged`).
+  reference's. A gated operation fails over `max_ratio` (1.1: at most 10% slower), on a different result, or when it
+  raises. Use references as published, never built: `kind = "openresty"` for libraries OpenResty ships (cjson) and
+  `kind = "lua"` for a pinned git revision of plain Lua. Name the adapter per side in `bench.lua`
+  (`if jit then … else … end`), and never name the script after the module (a local file shadows the library).
+- `kit profile OP --side neoc` runs the shipped library in neoc under callgrind: instructions per call (N calls minus
+  none, so start-up cancels), total and per function. `--save-baseline`/`--baseline` compare totals and list the
+  functions that moved. `--side REFERENCE` profiles the OpenResty side; `--perf` (with `--privileged`) adds sampled
+  stacks and a flamegraph.
 
 ## Judging
 
-- Decide on instruction counts; they do not depend on the machine. Wall-clock ratios on Docker Desktop vary
-  by several percent between runs, so an operation at parity flips around 1.0 there; the gate that counts is
-  the Linux run.
-- Report before and after for every unit and touched operation, and name the functions that moved.
-- An increase needs a reason (a new check, a correctness fix). Otherwise the change is not done.
-- Functions inside neoc show as addresses (`0x… [neoc]`) because neoc is stripped; they are the Luau VM and
-  table code the module calls into. Fewer of them per value is the usual win.
+- Decide on instruction counts; they do not depend on the machine. Wall-clock ratios on Docker Desktop vary by several
+  percent between runs; the gate that counts is Linux CI.
+- Report before and after for every unit and touched operation, and name the functions that moved. A function whose
+  count jumps while the total does not was only un-inlined.
+- An increase needs a reason (a new check, a correctness fix, a measured trade such as mlua-ir's per-call cost for
+  generated declarations). Otherwise the change is not done.
+- Functions inside neoc show as addresses (`0x… [neoc]`) because neoc is stripped: they are the Luau VM and table code
+  the module calls into. Fewer of them per value is the usual win.
+- Know what the reference is: a baseline only means something if people use it. Check before trusting a ratio.

@@ -3,14 +3,20 @@
 An agent skill for working on neoc native modules: the `neoc-vnd-*` repositories that put a Luau API on a
 Rust crate and ship it as a library neoc loads with `require`. It tells an agent how to
 
-- specify a module as user stories in Gherkin, run by cucumber-rs against the built library;
-- lay out and write the module (naming, pins, errors, limits, fast paths across the Lua boundary);
+- pin one NeoC version across the module kit image, the `neoc-module` dependency and NeoC's reusable workflows;
+- lay out and write the module: an mlua-ir API (so the luau-lsp declarations are generated) over code that builds and
+  walks values on the raw Lua stack;
+- specify the module as user stories in Gherkin, run by cucumber-rs against the built library as a black box;
+- hold two coverage gates at 100% of lines, one through the features and one through unit tests;
 - stay performance-conscious at two levels with the neoc module kit: gungraun unit benches of the module's own
-  functions, and the bench and per-function profile of the shipped library in neoc against OpenResty, each
-  with baselines to compare before and after a change.
+  functions, and the bench and per-function profile of the shipped library in neoc against OpenResty, each with
+  baselines to compare before and after a change;
+- wire CI and releases through NeoC's reusable workflows;
+- keep the skill itself current as processes change and findings come in.
 
-[`SKILL.md`](SKILL.md) is the skill; [`references/`](references) holds the detail it links to. The reference
-module that follows it is `neoc-vnd-simd-json`.
+[`SKILL.md`](SKILL.md) is the skill; [`references/`](references) holds the detail it links to: `module.md`, `spec.md`,
+`performance.md`, `coverage.md` and `ci.md`. The reference module that follows it is
+[neoc-vnd-simd-json](https://github.com/flying-dice/neoc-vnd-simd-json).
 
 ## Install it in a module repository
 
