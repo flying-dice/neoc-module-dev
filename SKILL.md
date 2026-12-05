@@ -1,5 +1,5 @@
 ---
-name: neoc-modules
+name: neoc-module-dev
 description: Build, specify and tune a neoc native module, a vnd crate shipped as a library neoc loads with require. Use when creating or changing a neoc-vnd-* module, writing its Gherkin features, or making it faster with unit benches, the kit bench against OpenResty, profiles and baselines.
 ---
 
