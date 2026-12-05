@@ -27,7 +27,11 @@ Feature: Encode my data as JSON
   name inputs a cell cannot spell (`a table that contains itself`) and map them in the steps.
 
 Typical features: `require.feature` (installed and granted, not granted, not installed), one feature per
-direction or capability (`encode.feature`, `decode.feature`), `performance.feature`.
+direction or capability (`encode.feature`, `decode.feature`), `types.feature`, `performance.feature`.
+
+`types.feature` keeps `types/<name>.d.luau` complete: every member the built module exports is declared, a
+function as a function, and every declaration is exported. List the exports from the library loaded in neoc
+(`pairs` over the module table); read the declarations from the file the release ships.
 
 ## Steps
 
