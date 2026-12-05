@@ -1,4 +1,7 @@
-# neoc-module-dev
+# neoc-module-dev-skill
+
+The `neoc-module-dev` agent skill.
+
 
 An agent skill for working on neoc native modules: the `neoc-vnd-*` repositories that put a Luau API on a
 Rust crate and ship it as a library neoc loads with `require`. It tells an agent how to
@@ -24,7 +27,7 @@ The repository is one skill. Add it as a submodule in the shared skills folder, 
 link it for Claude Code, which reads `.claude/skills`:
 
 ```sh
-git submodule add https://github.com/flying-dice/neoc-module-dev.git .agents/skills/neoc-module-dev
+git submodule add https://github.com/flying-dice/neoc-module-dev-skill.git .agents/skills/neoc-module-dev
 mkdir -p .claude/skills
 ln -s ../../.agents/skills/neoc-module-dev .claude/skills/neoc-module-dev
 git add .gitmodules .agents/skills/neoc-module-dev .claude/skills/neoc-module-dev

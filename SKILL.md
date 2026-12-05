@@ -63,7 +63,7 @@ This skill is the shared memory of how modules are built. When a piece of work c
 workflow input, a convention, a gate) or turns up something the next agent should know (a pitfall, a measured cost, a
 fix that took a while to find), update the skill in the same piece of work:
 
-1. Edit it in [flying-dice/neoc-module-dev](https://github.com/flying-dice/neoc-module-dev), never inside a module's
+1. Edit it in [flying-dice/neoc-module-dev-skill](https://github.com/flying-dice/neoc-module-dev-skill), never inside a module's
    `.agents/skills/neoc-module-dev` submodule.
 2. Keep it to what has been run: every command must work in the published kit, and every number must come from a
    measurement.
