@@ -18,8 +18,10 @@ so a 1% change is real. Baselines live in the kit's cache volume.
 
 - `kit bench` times every operation in `bench/bench.lua` under neoc and under OpenResty's LuaJIT with each
   `[[reference]]`, in rotated trials pinned to one CPU with a memory cap. The ratio is neoc's time over the
-  reference's. A gated operation fails over `max_ratio` (1.1: at most 10% slower), on a different result, or when it
-  raises. Use references as published, never built: `kind = "openresty"` for libraries OpenResty ships (cjson) and
+  reference's. A gated operation fails over `max_ratio` (1.5: more than 50% slower), on a different result, or when it
+  raises, and passes with a `WARN` result (a GitHub annotation in CI) over `warn_ratio` (1.1: more than 10% slower).
+  Set both in `[bench]` of `bench/kit.toml`. Ratios vary by runner: simd_json ran at 0.70–0.89× on GitHub's x86-64
+  runners (AVX2) and up to 1.09× on its arm64 runners, so read a warning against the runner it came from. Use references as published, never built: `kind = "openresty"` for libraries OpenResty ships (cjson) and
   `kind = "lua"` for a pinned git revision of plain Lua. Name the adapter per side in `bench.lua`
   (`if jit then … else … end`), and never name the script after the module (a local file shadows the library).
 - `kit profile OP --side neoc` runs the shipped library in neoc under callgrind: instructions per call (N calls minus

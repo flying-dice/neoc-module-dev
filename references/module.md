@@ -51,8 +51,11 @@ mlua's serde bridge (`to_value`, `from_value`, `SerializableValue`) makes every 
 (`lua_xpush`, `lua_xmove`, `ValueRef` drops) plus an intermediate tree: it made a serde_json port 2–4× slower than
 OpenResty's cjson. Inside the API functions, do the work on the raw stack through `Lua::exec_raw`:
 
-- Decode: a serde `Visitor` that pushes each value with `mlua::ffi` as the crate parses (`lua_createtable`,
-  `lua_pushlstring_`, `lua_rawseti_`, `lua_rawset`), no tree. Return the root as one value.
+- Decode: prefer the crate's own fast representation when it has one: simd_json walks simd-json's tape of parsed
+  nodes (`simd::to_tape`, iterated, not indexed) and pushes each with `mlua::ffi` (`lua_createtable`,
+  `lua_pushlstring_`, `lua_rawseti_`, `lua_rawset`), no tree. A serde `Visitor` works for any serde crate but must
+  implement `expecting()` (and tempts `visit_none`), which no story reaches, so feature coverage cannot be 100%.
+  Return the root as one value.
 - Encode: walk the table in place with `lua_next`/`lua_rawgeti_` into the crate's serializer; stop the array check
   at the first key that is not a positive integer.
 - Inside `exec_raw` leave exactly the values to return, reset the stack on failure, and turn a failure into the inner
@@ -72,6 +75,9 @@ per call as a module linked into neoc; what costs is conversion code.
 - **Errors.** A wrong argument raises (mlua-ir's argument check: "expected a string, got 42"). Content the module
   cannot convert returns `nil, err`. Note that mlua-ir passes a missing argument as `nil`.
 - **Limits.** Bound recursion (128 levels) and anything a caller can make large; a table that contains itself must
-  fail, not overflow. With the depth bounded, the stack never reaches Luau's limit.
-- **Arrays.** Decoded arrays carry the metatable neoc publishes in the registry as `neoc.array_metatable`, so an empty
-  one round-trips as `[]`; an encoder writes an empty table with it as an array and any other empty table as `{}`.
+  fail, not overflow. With the depth bounded, the stack never reaches Luau's limit: grow it with `lua_checkstack` and
+  `debug_assert!` the result rather than writing an error branch nothing can take.
+- **Arrays.** Decoded arrays carry the metatable neoc publishes in the registry as `neoc.array_metatable` (the neoc of
+  the pinned version always does: no fallback), so an empty one round-trips as `[]`; an encoder writes an empty table
+  with it as an array and any other empty table as `{}`. Unit tests embed Luau without neoc, so their Lua state
+  publishes a marker the same way (`crate::testing::lua()`).

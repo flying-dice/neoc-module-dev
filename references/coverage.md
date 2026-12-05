@@ -23,4 +23,9 @@ dependencies, the toolchain or `src/*_tests.rs`. Lines are gated; regions are re
   outer result as `result.map(|value| …)` instead.
 - Compile dev-only code out of the shipped library: `schema()` is `#[cfg(not(feature = "module"))]`, so feature
   coverage does not count it and unit tests still do.
+- Do not implement traits whose required methods no story can call (serde's `Visitor::expecting`): walk the crate's own
+  representation instead (see module.md).
+- Known gap: a hand-written `Shape` for a non-primitive mlua-ir constant (simd_json's `null`) is only called when the
+  schema is built, which the shipped library never does, so its lines stay uncovered by features. It needs a change in
+  mlua-ir (a built-in null constant, or schema code only in declaration builds).
 - The kit lists the missed lines with their source, from the per-instantiation view: start there.

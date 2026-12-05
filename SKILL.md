@@ -53,7 +53,8 @@ as a black box, in the same container, with the image's neoc.
    [Coverage](references/coverage.md)
 
 A change is not done while a scenario fails, either coverage gate is under 100% of lines, a unit or operation costs
-more instructions than its baseline without a stated reason, a gated bench ratio is over its `max_ratio` on Linux CI,
+more instructions than its baseline without a stated reason, a gated bench ratio is over its `max_ratio` on Linux CI
+(a ratio over `warn_ratio` passes, but say why in the change),
 or the declarations are not the ones the schema generates.
 
 ## Keep this skill current

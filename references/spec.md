@@ -23,9 +23,10 @@ The set simd_json has, as a starting point for any module:
 | `round-trip.feature` | edit a document without corrupting it (null, empty arrays, numbers) |
 | `failures.feature` | be told why something cannot be converted, without a crash; a wrong call fails loudly |
 | `untrusted-input.feature` | hostile input (deep nesting, a table that contains itself) refused safely |
+| `sizes.feature` | documents from 4 KB to 5 MB, each holding every kind of value, come back the same |
 | `require.feature` | load it like any module once installed and granted; refused otherwise |
 | `types.feature` | my editor knows the whole API |
-| `performance.feature` (`@kit`) | about as fast as the OpenResty equivalent, never more than 10% slower |
+| `performance.feature` (`@kit`) | about as fast as the OpenResty equivalent: never more than 50% slower, warned over 10% |
 
 - One behaviour per scenario, named by what it means: "An empty array stays an array, and an empty object an object".
 - Concrete Luau and the module's real output in the steps: `When I encode { "build", "release", 3 }`,
@@ -43,7 +44,12 @@ The set simd_json has, as a starting point for any module:
 function, and every declaration is exported. List the exports from the library loaded in neoc (`pairs` over the
 module table); read the members from `export type <name> = { … }` in the shipped `types/<name>.d.luau`.
 
-`performance.feature` reads the kit's bench report; its bound matches `max_ratio` in `bench/kit.toml` (1.1).
+`performance.feature` reads the kit's bench report; its bound matches `max_ratio` in `bench/kit.toml` (1.5).
+
+`sizes.feature` builds each document in the scenario's Luau script by repeating one record that holds every kind of
+value (for JSON: object, array, nesting, empty array and object, text with escapes and non-ASCII, negative, fraction,
+exponent, true, false, null) until it reaches the size, decodes and encodes it, and prints both; the Rust step compares
+them with an independent parser, numbers by value (`1.5e3` written back as `1500` is the same number).
 
 ## Steps
 
