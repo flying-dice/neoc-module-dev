@@ -21,8 +21,8 @@ a repository keeps only its API, its code, its stories and steps, its workloads 
   symbol, `schema()` and the declarations and doc-example tests), `MAX_DEPTH`, the array marker, the serde bridge and
   the test helpers. [Layout and API](references/module.md)
 - `neoc-module-spec`: the cucumber World, the kit contract, the generic steps and the require, types and performance
-  features. [Writing the features](references/spec.md); writing Gherkin in general is the executable-specs skill,
-  which every module carries beside this one.
+  features. [Writing the features](references/spec.md); writing Gherkin in general, from the user stories and
+  acceptance criteria an `fd-plan` vault holds, is the fd-build skill, which every module carries beside this one.
 - The module kit image and NeoC's reusable CI and release workflows. [CI, release and pins](references/ci.md)
 
 `kit doctor --strict`, the first job of CI, refuses a repository that copies any of it (a direct mlua or mlua-ir
@@ -66,7 +66,8 @@ default style, no configuration) are needed.
 ## Change a module
 
 1. **Say it first.** Add or change the user story or scenario in `features/` that describes the behaviour, from the
-   module developer's side. Run `kit spec --no-bench` and see it fail. [Writing the features](references/spec.md)
+   module developer's side, one scenario or more per acceptance criterion (fd-build's executable specs). Run
+   `kit spec --no-bench` and see it fail. [Writing the features](references/spec.md)
 2. **Record baselines** before touching code: `kit units -- --save-baseline=before`, and for each operation the change
    touches `kit profile OP --side neoc --save-baseline before`.
 3. **Make the change**, keeping the module's conventions. [Layout and API](references/module.md)

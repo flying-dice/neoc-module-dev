@@ -1,9 +1,11 @@
 # The executable spec
 
 `features/*.feature` is the module's specification, run by cucumber-rs (`tests/spec.rs`) against the built library as
-a black box. How to write and keep Gherkin in general (scenario first, one behaviour per scenario, black-box steps,
-refactoring without changing the features) is the [executable-specs](https://github.com/flying-dice/executable-specs-skill)
-skill, which every module carries beside this one (`.agents/skills/executable-specs`); this page covers only what is
+a black box. How to write and keep Gherkin in general (features from the user stories and acceptance criteria,
+scenario first, one behaviour per scenario, black-box steps, refactoring without changing the features) is the executable specs part of
+the [fd-build](https://github.com/flying-dice/fd-build-skill) skill, which every module carries beside this one
+(`.agents/skills/fd-build`); the stories themselves follow [fd-plan](https://github.com/flying-dice/fd-plan-skill).
+This page covers only what is
 module-specific: the story set, neoc-module-spec and the kit. Write it for the person who uses the module: when the stories are complete, every line of `src/` runs
 under them (the feature coverage gate); a line no story reaches is a missing story or code nobody needs.
 
@@ -83,4 +85,5 @@ What neoc-module-spec gives it:
 
 Each scenario is one Luau script that requires the module and prints one result line; the Rust steps judge it.
 Compare JSON (or whatever the module produces) in Rust with an independent parser, never with the module under test.
-Prove a new step can fail by breaking an expectation once.
+Judge a new step by reading it: it checks everything its wording says, so it would fail if the behaviour broke
+(no mutation testing).
