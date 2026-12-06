@@ -99,5 +99,6 @@ neoc-module, an input of the workflows), and the template and the rules change w
 NeoC's `images.yml` publishes `neoc`, `neocloud` and `neoc-module-kit` for linux/amd64 and linux/arm64:
 `ghcr.io/flying-dice/<image>` is the default and the name to pin; Docker Hub `flyingdice/<image>` carries the same
 images and tags for GUIs and tools that only source from Docker Hub. `edge` follows each push to `develop` (about 40
-minutes after it, and a newer push cancels a build in progress); `<version>`, `<major>.<minor>` and `latest` follow
-tags. A kit change is only in a module's CI once the edge image is published: wait for images.yml before relying on it.
+minutes after it; a newer push replaces a build still waiting to start); `<version>`, `<major>.<minor>` and `latest`
+follow tags. A kit change is only in a module's CI once the edge image is published: wait for images.yml before
+relying on it.
