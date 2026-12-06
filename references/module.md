@@ -17,7 +17,7 @@ bench/kit.toml          module name and path, gate (1.5 / 1.1), references
 bench/bench.lua         the operations, one adapter per side
 bench/workloads.lua     the inputs, defined once for bench.lua, the unit benches and the size stories
 .github/workflows/      ci.yml and release.yml calling NeoC's reusable workflows, nothing else   references/ci.md
-.agents/skills/neoc-module-dev   this skill (submodule); .claude/skills/neoc-module-dev links to it
+.agents/skills/         this skill and executable-specs (submodules); .claude/skills/<name> links to each
 README.md, LICENSE-MIT, LICENSE-APACHE, .gitignore (target/, bench/out/)
 ```
 

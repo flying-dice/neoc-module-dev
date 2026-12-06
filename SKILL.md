@@ -21,12 +21,13 @@ a repository keeps only its API, its code, its stories and steps, its workloads 
   symbol, `schema()` and the declarations and doc-example tests), `MAX_DEPTH`, the array marker, the serde bridge and
   the test helpers. [Layout and API](references/module.md)
 - `neoc-module-spec`: the cucumber World, the kit contract, the generic steps and the require, types and performance
-  features. [Writing the features](references/spec.md)
+  features. [Writing the features](references/spec.md); writing Gherkin in general is the executable-specs skill,
+  which every module carries beside this one.
 - The module kit image and NeoC's reusable CI and release workflows. [CI, release and pins](references/ci.md)
 
 `kit doctor --strict`, the first job of CI, refuses a repository that copies any of it (a direct mlua or mlua-ir
 dependency, a hand-written `luaopen_`, a standard feature, the kit's harness, …) or leaves out a template file (the
-features, spec, unit benches, kit.toml, generated declarations, both workflows, the skill submodule, the licences), and
+features, spec, unit benches, kit.toml, generated declarations, both workflows, both skill submodules, the licences), and
 names the rule and the fix. When a module needs something every module would want, add it to NeoC (a step, a helper,
 a workflow input), not to the module. [The DRY rules](references/ci.md#dry-rules)
 

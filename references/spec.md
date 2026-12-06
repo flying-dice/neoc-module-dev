@@ -1,7 +1,10 @@
 # The executable spec
 
 `features/*.feature` is the module's specification, run by cucumber-rs (`tests/spec.rs`) against the built library as
-a black box. Write it for the person who uses the module: when the stories are complete, every line of `src/` runs
+a black box. How to write and keep Gherkin in general (scenario first, one behaviour per scenario, black-box steps,
+refactoring without changing the features) is the [executable-specs](https://github.com/flying-dice/executable-specs-skill)
+skill, which every module carries beside this one (`.agents/skills/executable-specs`); this page covers only what is
+module-specific: the story set, neoc-module-spec and the kit. Write it for the person who uses the module: when the stories are complete, every line of `src/` runs
 under them (the feature coverage gate); a line no story reaches is a missing story or code nobody needs.
 
 ## Stories, not functions

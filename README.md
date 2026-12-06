@@ -38,7 +38,9 @@ git add .gitmodules .agents/skills/neoc-module-dev .claude/skills/neoc-module-de
 git commit -m "Add the neoc-module-dev skill"
 ```
 
-Agents that read `.agents/skills` (Codex and others) find it there; Claude Code finds it through the link.
+Agents that read `.agents/skills` (Codex and others) find it there; Claude Code finds it through the link. A module
+repository also carries the [executable-specs](https://github.com/flying-dice/executable-specs-skill) skill the same way
+(`.agents/skills/executable-specs`), for writing the Gherkin; the kit's `doctor --strict` requires both.
 Both read the same files.
 
 Anyone cloning the module repository gets the skill with

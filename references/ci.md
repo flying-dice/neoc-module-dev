@@ -88,7 +88,7 @@ rules"; in short:
 | `layout` | the crate not at the repository root; a missing `Cargo.lock`, `.cargo/config.toml` link setting, `README.md`, `features/*.feature`, `tests/spec.rs` ending in `neoc_module_spec::run(...)`, `benches/units.rs`, bench script, or generated `types/<name>.d.luau`; a `.gitignore` that does not ignore `target/` and `bench/out/` |
 | `licence` | no `license` in Cargo.toml, or no `LICENSE-<ID>` for a licence it names |
 | `workflows` | anything but ci.yml and release.yml; a job that does not call NeoC's workflow; ci.yml at another NeoC than the kit's, without `pull_request`, or with a gate turned off; release.yml whose ref and `neoc` differ (or differ from a release kit's), or with `spec: false` |
-| `skill` | the skill not a submodule at `.agents/skills/neoc-module-dev` from flying-dice/neoc-module-dev-skill, or `.claude/skills/neoc-module-dev` not a symlink to it |
+| `skill` | either skill not a submodule (`.agents/skills/neoc-module-dev` from flying-dice/neoc-module-dev-skill, `.agents/skills/executable-specs` from flying-dice/executable-specs-skill), or its `.claude/skills/<name>` not a symlink to it |
 | `performance` | `max_ratio` over 1.5, `warn_ratio` missing or over 1.1, or no reference gating an operation |
 
 A module that needs something every module would want gets it added to NeoC (a step in neoc-module-spec, a helper in
