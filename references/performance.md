@@ -1,15 +1,30 @@
 # Performance
 
-Two loops, both in the kit, both comparing against a saved baseline.
+Every module is performance aware from its first commit: kit.toml gates each benched operation at 1.5x a reference's
+time and warns over 1.1x (`kit doctor --strict` refuses looser bounds or nothing gated), and two loops, both in the kit,
+compare against saved baselines.
+
+## Workloads, defined once
+
+`bench/workloads.lua` is plain Lua that runs unchanged under neoc (Luau) and LuaJIT (so no `+=`, no `continue`) and
+returns the inputs: simd_json's `document(bytes)` repeats a record holding every kind of JSON value, and `sizes` names
+the two the benches time (`small`, 4 KB: the cost of a call; `large`, 512 KB: the cost per value). Three users, one
+definition, so they never drift:
+
+- `bench/bench.lua` does `require("workloads")` (the kit stages the bench folder beside its harness) and builds one
+  operation per verb and size;
+- `benches/units.rs` evaluates it in an embedded Luau: `lua.load(include_str!("../bench/workloads.lua")).eval()`;
+- the size stories include it in their script (`include_str!`) and call `document(bytes)` for 4 KB to 5 MB.
 
 ## Units: the module's own functions
 
 `benches/units.rs` (gungraun, `harness = false`, dev-dependency at the kit's runner version) runs each unit under
 callgrind with Luau embedded and reports instructions, memory accesses and estimated cycles per call. Build the Lua
-state and inputs in a `setup` (not counted) and return the state so its drop is not counted either. Bench the module
-through its export table, and add a floor that isolates the wrapped crate (simd_json's `parse_only` parses into
-`serde::de::IgnoredAny`): the gap between floor and unit is the module's own conversion, where the work usually is
-(72% of simd_json's 96-job decode).
+state (`neoc_module::testing::lua()`, as neoc sets one up) and inputs in a `setup` (not counted) and return the state so
+its drop is not counted either. Bench the module through its export table, and add a floor that isolates the wrapped
+crate (simd_json's `parse_only` parses into `serde::de::IgnoredAny`): the gap between floor and unit is the module's
+own conversion, where the work usually is (72% of simd_json's 96-job decode; on the 512 KB document, 11.9M of 39.5M
+instructions are simd-json's parse).
 
 `kit units -- --save-baseline=before`, change, `kit units -- --baseline=before`. Counts repeat to within about 0.1%,
 so a 1% change is real. Baselines live in the kit's cache volume.
@@ -20,10 +35,10 @@ so a 1% change is real. Baselines live in the kit's cache volume.
   `[[reference]]`, in rotated trials pinned to one CPU with a memory cap. The ratio is neoc's time over the
   reference's. A gated operation fails over `max_ratio` (1.5: more than 50% slower), on a different result, or when it
   raises, and passes with a `WARN` result (a GitHub annotation in CI) over `warn_ratio` (1.1: more than 10% slower).
-  Set both in `[bench]` of `bench/kit.toml`. Ratios vary by runner: simd_json ran at 0.70–0.89× on GitHub's x86-64
-  runners (AVX2) and up to 1.09× on its arm64 runners, so read a warning against the runner it came from. Use references as published, never built: `kind = "openresty"` for libraries OpenResty ships (cjson) and
-  `kind = "lua"` for a pinned git revision of plain Lua. Name the adapter per side in `bench.lua`
-  (`if jit then … else … end`), and never name the script after the module (a local file shadows the library).
+  Ratios vary by runner: read a warning against the runner it came from. Use references as published, never built:
+  `kind = "openresty"` for libraries OpenResty ships (cjson) and `kind = "lua"` for a pinned git revision of plain
+  Lua. Name the adapter per side in `bench.lua` (`if jit then … else … end`), and never name the script after the
+  module (a local file shadows the library).
 - `kit profile OP --side neoc` runs the shipped library in neoc under callgrind: instructions per call (N calls minus
   none, so start-up cancels), total and per function. `--save-baseline`/`--baseline` compare totals and list the
   functions that moved. `--side REFERENCE` profiles the OpenResty side; `--perf` (with `--privileged`) adds sampled

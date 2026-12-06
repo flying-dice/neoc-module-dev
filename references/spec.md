@@ -22,11 +22,14 @@ The set simd_json has, as a starting point for any module:
 | `encode.feature`, `decode.feature` (or the module's own verbs) | pass my data in, get the result out |
 | `round-trip.feature` | edit a document without corrupting it (null, empty arrays, numbers) |
 | `failures.feature` | be told why something cannot be converted, without a crash; a wrong call fails loudly |
-| `untrusted-input.feature` | hostile input (deep nesting, a table that contains itself) refused safely |
+| `untrusted-input.feature` | hostile input (nesting past 127 levels, a table that contains itself) refused safely |
 | `sizes.feature` | documents from 4 KB to 5 MB, each holding every kind of value, come back the same |
-| `require.feature` | load it like any module once installed and granted; refused otherwise |
-| `types.feature` | my editor knows the whole API |
-| `performance.feature` (`@kit`) | about as fast as the OpenResty equivalent: never more than 50% slower, warned over 10% |
+
+Three more run for every module and are not in the repository: neoc-module-spec renders `require.feature` (load it
+once installed and granted; refused otherwise), `types.feature` (every export declared, every declaration exported)
+and, with the kit's bench report, `performance.feature` (`@kit`: one outline per `[[reference]]`, bounded by
+`max_ratio`). A module file of the same name is refused, and `kit doctor --strict` refuses a module feature that uses
+their steps.
 
 - One behaviour per scenario, named by what it means: "An empty array stays an array, and an empty object an object".
 - Concrete Luau and the module's real output in the steps: `When I encode { "build", "release", 3 }`,
@@ -40,31 +43,41 @@ The set simd_json has, as a starting point for any module:
 - Avoid step wordings where one is a prefix of another ("I decode …" and "I decode and encode …"): cucumber-rs fails
   on an ambiguous match. Prefer "When the JSON … is decoded and encoded again".
 
-`types.feature` keeps the declarations complete: every member the built module exports is declared, a function as a
-function, and every declaration is exported. List the exports from the library loaded in neoc (`pairs` over the
-module table); read the members from `export type <name> = { … }` in the shipped `types/<name>.d.luau`.
+`sizes.feature` builds each document from `bench/workloads.lua`, the same generator the benches use (included in the
+scenario's script with `include_str!`): one record holding every kind of value (for JSON: object, array, nesting,
+empty array and object, text with escapes and non-ASCII, negative, fraction, exponent, true, false, null), repeated
+until the size. The script decodes and encodes it and prints both; the Rust step compares them with an independent
+parser, numbers by value (`1.5e3` written back as `1500` is the same number).
 
-`performance.feature` reads the kit's bench report; its bound matches `max_ratio` in `bench/kit.toml` (1.5).
+## Steps: neoc-module-spec
 
-`sizes.feature` builds each document in the scenario's Luau script by repeating one record that holds every kind of
-value (for JSON: object, array, nesting, empty array and object, text with escapes and non-ASCII, negative, fraction,
-exponent, true, false, null) until it reaches the size, decodes and encodes it, and prints both; the Rust step compares
-them with an independent parser, numbers by value (`1.5e3` written back as `1500` is the same number).
+`tests/spec.rs` is a `[[test]] name = "spec", harness = false` target with dev-dependencies `neoc-module-spec` (the
+NeoC pin), `cucumber = "0.23"` and whatever the module's own steps compare with (`serde_json`). It keeps only the
+module's own steps and fixtures and ends with:
 
-## Steps
+```rust
+fn main() {
+    neoc_module_spec::run(env!("CARGO_MANIFEST_DIR"));
+}
+```
 
-`tests/spec.rs` is a `[[test]] name = "spec", harness = false` target with dev-dependencies `cucumber`, `futures` and
-`serde_json`. The kit runs it with three variables; the spec must not build, find or bench the library itself:
+What neoc-module-spec gives it:
 
-- `NEOC`: the neoc binary.
-- `SPEC_LIBRARY`: the built `neoc-<name>.so`; its folder goes on `LUA_CPATH`.
-- `SPEC_BENCH_REPORT`: the bench report; `@kit` scenarios run only when it is set.
+- **The World**, `neoc_module_spec::Spec`: a When step sets `world.call` to a Luau expression; Then steps judge
+  `world.value_text()` (the value as text), `world.message()` (an error's message) or `world.outcome(...)`. State of the
+  module's own steps lives in `world.state::<T>()`.
+- **Generic steps**: `When I call <luau>`, `Then I get the value <luau>` (compared in Luau, where `nil` and a null
+  sentinel differ), `Then I get nil and a message [mentioning "..."]`, `Then the call raises "..."`.
+- **Helpers**: `run_script(script)` runs a Luau script that requires the module, as a user's would;
+  `luau_text(text)` quotes text for Luau; `fixture(name)` maps the inputs every module names (`empty text`,
+  `a table that contains itself`, `data nested 200 levels deep`, `a string that is not UTF-8`); chain the module's own
+  fixtures in front of it.
+- **The kit contract**: the kit runs the spec with `NEOC`, `SPEC_LIBRARY` (the built `neoc-<name>.so`),
+  `SPEC_BENCH_REPORT` (bench.json; `@kit` scenarios run only with it), `SPEC_CONFIG` (the kit.toml read) and
+  `SPEC_MODULE` (the module's name). neoc-module-spec reads them and the module's name, gate and references from
+  kit.toml, and fails at once, naming the `kit spec` command, when one is missing. A module's steps never read them,
+  never build or find the library, and never define a World (`kit doctor --strict` refuses each).
 
-Each scenario writes one Luau script that requires the module and prints one result line; the Rust steps judge it.
-
-- Compare JSON (or whatever the module produces) in Rust with an independent parser, never with the module under test.
-  Compare Luau values in Luau, where `nil` and a null sentinel differ.
-- An mlua-ir error is a table: print `err.message`. A raised error is an mlua error whose text includes a traceback:
-  flatten it to one line (`string.gsub(tostring(e), "%s+", " ")`) before printing.
-- Fail at once, naming the `kit spec` command, when a variable is missing.
-- Prove a new step can fail by breaking an expectation once.
+Each scenario is one Luau script that requires the module and prints one result line; the Rust steps judge it.
+Compare JSON (or whatever the module produces) in Rust with an independent parser, never with the module under test.
+Prove a new step can fail by breaking an expectation once.

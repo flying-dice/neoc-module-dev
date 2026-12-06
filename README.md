@@ -6,9 +6,12 @@ The `neoc-module-dev` agent skill.
 An agent skill for working on neoc native modules: the `neoc-vnd-*` repositories that put a Luau API on a
 Rust crate and ship it as a library neoc loads with `require`. It tells an agent how to
 
-- pin one NeoC version across the module kit image, the `neoc-module` dependency and NeoC's reusable workflows;
-- lay out and write the module: an mlua-ir API (so the luau-lsp declarations are generated) over code that builds and
-  walks values on the raw Lua stack;
+- keep a module repository to what is its own, taking everything modules share from NeoC (`neoc-module`,
+  `neoc-module-spec`, the kit, the reusable workflows), as the kit's `doctor --strict` DRY rules enforce;
+- pin one NeoC version across the module kit image, the `neoc-module` and `neoc-module-spec` dependencies and NeoC's
+  reusable workflows;
+- lay out and write the module from the template: an mlua-ir API behind `neoc_module::module!` (so the luau-lsp
+  declarations are generated and checked) over code that builds and walks values on the raw Lua stack;
 - specify the module as user stories in Gherkin, run by cucumber-rs against the built library as a black box;
 - hold two coverage gates at 100% of lines, one through the features and one through unit tests;
 - stay performance-conscious at two levels with the neoc module kit: gungraun unit benches of the module's own
@@ -18,8 +21,9 @@ Rust crate and ship it as a library neoc loads with `require`. It tells an agent
 - keep the skill itself current as processes change and findings come in.
 
 [`SKILL.md`](SKILL.md) is the skill; [`references/`](references) holds the detail it links to: `module.md`, `spec.md`,
-`performance.md`, `coverage.md` and `ci.md`. The reference module that follows it is
-[neoc-vnd-simd-json](https://github.com/flying-dice/neoc-vnd-simd-json).
+`performance.md`, `coverage.md` and `ci.md`. New modules start from
+[neoc-module-template](https://github.com/flying-dice/neoc-module-template), made from the reference module
+[neoc-vnd-simd-json](https://github.com/flying-dice/neoc-vnd-simd-json), which already carries this skill.
 
 ## Install it in a module repository
 
